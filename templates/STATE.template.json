@@ -3,9 +3,14 @@
   "current_day": 0,
   "completed_days": [],
   "next_day": 1,
+  "branch_stack": [],
+  "pending_questions": [],
   "last_sent_date": null,
   "schedule_time_local": "09:00",
   "timezone": "Asia/Shanghai",
   "difficulty_calibration": "baseline_v1",
+  "visual_enabled": true,
+  "master_book_path": "MASTER_READING_BOOK.md",
+  "auto_sync_after_every_turn": true,
   "history": []
 }

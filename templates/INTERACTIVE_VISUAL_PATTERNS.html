@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  ZPD Daily Reading Skill (v2) — Self-Contained Interactive Visual Patterns Template
+  Compatible with T3 Code `html_preview` -> `html_render` (:root theme variables, no outer body background/card)
+  and standalone browser viewing.
+-->
+<style>
+  :root {
+    --bg-fallback: #0b1220;
+    --fg-fallback: #f1f5f9;
+    --card-fallback: rgba(30, 41, 59, 0.72);
+    --sec-fallback: rgba(51, 65, 85, 0.55);
+    --border-fallback: rgba(148, 163, 184, 0.28);
+    --pri-fallback: #3b82f6;
+    --ok-fallback: #10b981;
+    --warn-fallback: #f59e0b;
+    --err-fallback: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .zpd-wrap {
+    display: flex; flex-direction: column; gap: 14px; width: 100%;
+    font-family: var(--font-sans, "Microsoft YaHei UI", system-ui, sans-serif);
+    color: var(--foreground, var(--fg-fallback));
+  }
+  .box {
+    background: var(--card, var(--card-fallback));
+    border: 1px solid var(--border, var(--border-fallback));
+    border-radius: var(--radius, 12px);
+    padding: 16px;
+  }
+  .title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .sub { font-size: 13px; opacity: 0.85; line-height: 1.55; }
+  .ctrl { margin-top: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .ctrl input[type=range] { width: 100%; cursor: pointer; }
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
+  }
+  .stat {
+    background: var(--secondary, var(--sec-fallback));
+    border: 1px solid var(--border, var(--border-fallback));
+    border-radius: var(--radius, 10px);
+    padding: 10px 12px;
+  }
+  .stat-k { font-size: 11.5px; opacity: 0.78; margin-bottom: 4px; }
+  .stat-v { font-size: 15px; font-weight: 700; }
+  .meter-track {
+    width: 100%; height: 14px; border-radius: var(--radius, 8px);
+    background: var(--secondary, var(--sec-fallback)); overflow: hidden; margin-top: 10px;
+  }
+  .meter-fill { height: 100%; transition: width 0.15s ease; }
+  .toggle-row { display: flex; gap: 8px; margin-top: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 6px 12px; border-radius: var(--radius, 8px);
+    border: 1px solid var(--border, var(--border-fallback));
+    background: var(--secondary, var(--sec-fallback));
+    color: var(--foreground, var(--fg-fallback));
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn.active {
+    background: var(--primary, var(--pri-fallback));
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, var(--pri-fallback));
+  }
+  .note-box {
+    padding: 12px; border-radius: var(--radius, 8px);
+    background: var(--secondary, var(--sec-fallback));
+    font-size: 13px; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="zpd-wrap">
+  <!-- Pattern 1: Explorable Parameter Slider Sandbox (Ergodicity & Kelly Fraction) -->
+  <div class="box">
+    <div class="title">🎛️ 模式 1：遍历性 × 凯利仓位滑块沙盘（+50% / −40% 公平硬币）</div>
+    <div class="sub">拖动每次下注仓位比例 f，实时观察同一个“正期望”赌局如何从稳定复利突然翻转为必归零：</div>
+    <div class="ctrl">
+      <label><span>💰 每次下注仓位比例 f</span><span id="fVal">25%（凯利最优附近）</span></label>
+      <input id="fSlider" type="range" min="5" max="100" step="5" value="25" oninput="updateKelly()">
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-k">📊 单次期望（集合平均）</div>
+        <div class="stat-v" id="evVal">+1.25%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">⏳ 每局复利（时间平均）</div>
+        <div class="stat-v" id="timeVal" style="color:var(--success,var(--ok-fallback))">+0.62%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">🏁 100 万玩 100 局（50 赢 50 输）</div>
+        <div class="stat-v" id="endVal">186.1 万</div>
+      </div>
+    </div>
+    <div class="meter-track"><div id="kellyBar" class="meter-fill" style="width:72%;background:var(--success,var(--ok-fallback))"></div></div>
+    <div id="kellyVerdict" class="sub" style="margin-top:8px;font-weight:600">✅ 正复利安全带：在时间平均下持续增长</div>
+  </div>
+
+  <!-- Pattern 2: Contrast-First 1:1 Regime Switcher (Multitask Principal-Agent) -->
+  <div class="box">
+    <div class="title">🔬 模式 2：1:1 激励结构切换器（Holmström & Milgrom 多任务代理）</div>
+    <div class="sub">同一个理性执行者，总精力固定为 100%，只切换考核合同，看注意力如何流向“好测指标”与“慢底线”：</div>
+    <div class="toggle-row">
+      <button class="btn active" id="btnHigh" onclick="setContract('high')">🔥 单岗强提成（只重奖快指标）</button>
+      <button class="btn" id="btnLow" onclick="setContract('low')">⚖️ 压低提成 / 固定高薪</button>
+      <button class="btn" id="btnSplit" onclick="setContract('split')">🧱 物理拆岗（执行与审核隔离）</button>
+    </div>
+    <div id="contractBox" class="note-box">
+      <b>注意力分配：</b>快指标 92% ｜ 慢底线 8%<br>
+      <b>系统结果：</b>❌ 短期数字极好看，但代理人为冲高提成会抽干原本留给长期口碑、代码质量或风控底线的精力，最终在慢变量处爆雷。
+    </div>
+  </div>
+</div>
+
+<script>
+function updateKelly() {
+  const fPct = parseInt(document.getElementById('fSlider').value, 10);
+  const f = fPct / 100;
+  const tag = fPct === 25 ? '（凯利最优附近）' : (fPct === 100 ? '（满仓梭哈）' : '');
+  document.getElementById('fVal').textContent = fPct + '%' + tag;
+
+  const ev = 0.5 * (1 + 0.5 * f) + 0.5 * (1 - 0.4 * f) - 1;
+  const geom = Math.sqrt((1 + 0.5 * f) * (1 - 0.4 * f)) - 1;
+  const endWealth = 100 * Math.pow(1 + geom, 100);
+
+  document.getElementById('evVal').textContent = (ev >= 0 ? '+' : '') + (ev * 100).toFixed(2) + '%';
+  const timeEl = document.getElementById('timeVal');
+  timeEl.textContent = (geom >= 0 ? '+' : '') + (geom * 100).toFixed(2) + '%';
+
+  let endStr;
+  if (endWealth >= 100) endStr = endWealth.toFixed(1) + ' 万';
+  else if (endWealth >= 1) endStr = endWealth.toFixed(2) + ' 万';
+  else endStr = Math.round(endWealth * 10000) + ' 元';
+  document.getElementById('endVal').textContent = endStr;
+
+  const bar = document.getElementById('kellyBar');
+  const verdict = document.getElementById('kellyVerdict');
+  if (geom > 0.002) {
+    timeEl.style.color = 'var(--success, #10b981)';
+    bar.style.background = 'var(--success, #10b981)';
+    bar.style.width = Math.min(100, Math.round((geom / 0.00625) * 85)) + '%';
+    verdict.textContent = '✅ 正复利甜点区：期望收益与时间平均方向一致';
+  } else if (geom >= 0) {
+    timeEl.style.color = 'var(--warning, #f59e0b)';
+    bar.style.background = 'var(--warning, #f59e0b)';
+    bar.style.width = '35%';
+    verdict.textContent = '⚠️ 临界过载区：仓位超过凯利值，波动正在吃掉复利（再加一点就转负）';
+  } else {
+    timeEl.style.color = 'var(--destructive, #ef4444)';
+    bar.style.background = 'var(--destructive, #ef4444)';
+    bar.style.width = Math.max(12, Math.min(100, Math.round((-geom / 0.052) * 100))) + '%';
+    verdict.textContent = '❌ 非遍历归零陷阱：集合平均仍为正，但你的唯一时间线正在稳定缩水';
+  }
+}
+
+function setContract(mode) {
+  ['btnHigh', 'btnLow', 'btnSplit'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const box = document.getElementById('contractBox');
+  if (mode === 'high') {
+    document.getElementById('btnHigh').classList.add('active');
+    box.innerHTML = '<b>注意力分配：</b>快指标 92% ｜ 慢底线 8%<br><b>系统结果：</b>❌ 短期数字极好看，但代理人为冲高提成会抽干原本留给长期口碑、代码质量或风控底线的精力，最终在慢变量处爆雷。';
+  } else if (mode === 'low') {
+    document.getElementById('btnLow').classList.add('active');
+    box.innerHTML = '<b>注意力分配：</b>快指标 55% ｜ 慢底线 45%<br><b>系统结果：</b>⚠️ 不再主动奖励破坏长期资产，但需要配合长期声誉博弈或清晰底线门禁来防摸鱼。';
+  } else {
+    document.getElementById('btnSplit').classList.add('active');
+    box.innerHTML = '<b>岗位结构：</b>A 岗冲快指标（可强激励） ∩ B 岗独立审慢底线（固定薪资 + 否决权，不拿 A 岗提成）<br><b>系统结果：</b>✅ 从结构上切断“冲指标顺手拆底线”的激励冲突（也是多智能体开发与独立盲审分权的经济学原理）。';
+  }
+}
+updateKelly();
+</script>
+</body>
+</html>
