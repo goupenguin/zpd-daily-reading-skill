@@ -10,6 +10,8 @@
   "timezone": "Asia/Shanghai",
   "difficulty_calibration": "baseline_v1",
   "visual_enabled": true,
+  "obsidian_sync_enabled": false,
+  "obsidian_sync_path": null,
   "master_book_path": "MASTER_READING_BOOK.md",
   "auto_sync_after_every_turn": true,
   "history": []

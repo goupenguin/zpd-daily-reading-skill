@@ -13,6 +13,7 @@ import argparse
 import datetime as dt
 import json
 import pathlib
+import shutil
 import sqlite3
 import sys
 
@@ -227,6 +228,71 @@ def cmd_export_obsidian(args):
     print(f"Exported {len(rows)} Obsidian wiki-link cards + index to {out_dir}")
 
 
+def cmd_sync_obsidian(args):
+    """Sync all ZPD Daily Reading content into an isolated Obsidian subfolder safely."""
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
+    target_str = args.target or state.get("obsidian_sync_path")
+    if not target_str:
+        print("Error: specify --target <path> or set obsidian_sync_path in STATE.json", file=sys.stderr)
+        sys.exit(1)
+    target = pathlib.Path(target_str)
+    target.mkdir(parents=True, exist_ok=True)
+
+    cmd_export_obsidian(argparse.Namespace(out=str(CARDS_DIR)))
+    cmd_export_obsidian(argparse.Namespace(out=str(target / "原典模型卡片")))
+
+    for fname in ["MASTER_READING_BOOK.md", "CURRICULUM.md", "README.md"]:
+        src = ROOT / fname
+        if src.exists():
+            shutil.copy2(src, target / fname)
+
+    readings_dst = target / "readings"
+    readings_dst.mkdir(parents=True, exist_ok=True)
+    synced_readings = []
+    if (ROOT / "readings").exists():
+        for p in sorted((ROOT / "readings").iterdir()):
+            if p.is_file() and p.suffix.lower() in {".md", ".html"}:
+                shutil.copy2(p, readings_dst / p.name)
+                if p.suffix.lower() == ".md":
+                    synced_readings.append(p.stem)
+
+    assets_dst = target / "assets"
+    assets_dst.mkdir(parents=True, exist_ok=True)
+    png_count = 0
+    if (ROOT / "assets").exists():
+        for p in sorted((ROOT / "assets").iterdir()):
+            if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".webp", ".svg"}:
+                shutil.copy2(p, assets_dst / p.name)
+                png_count += 1
+
+    portal_lines = [
+        "---",
+        "title: 最近发展区每日阅读 · 入口",
+        f"updated: {today_str()}",
+        "tags: [zpd-reading, hub]",
+        "---",
+        "",
+        "# 🎯 最近发展区每日阅读（Obsidian 同步目录）",
+        "",
+        f"> 🔄 最近同步：`{today_str()}` ｜ 当前进度：`Day {state.get('current_day', 0):02d}` ｜ 下次计划：`Day {state.get('next_day', 1):02d}`",
+        "",
+        "## 📌 快速入口",
+        "",
+        "- 📖 [[MASTER_READING_BOOK|单文件总讲义合订本]]",
+        "- 🗺️ [[CURRICULUM|14 天个性化最近发展区课表]]",
+        "- 🧠 [[原典模型卡片/00-原典模型总索引|原典模型双链总索引（图谱视图）]]",
+        "- ⚙️ [[README|每日执行协议]]",
+        "",
+        "## 📚 已同步的分篇讲义",
+        "",
+    ]
+    for stem in synced_readings:
+        portal_lines.append(f"- [[readings/{stem}|{stem}]]")
+
+    (target / "00-开始这里.md").write_text("\n".join(portal_lines) + "\n", encoding="utf-8")
+    print(f"Synced ZPD content to Obsidian: {target} | readings={len(synced_readings)}, images={png_count}")
+
+
 def cmd_status(args):
     conn = get_conn()
     as_of = today_str()
@@ -279,6 +345,9 @@ def main():
     p_exp = sub.add_parser("export-obsidian")
     p_exp.add_argument("--out", default=None)
 
+    p_sync = sub.add_parser("sync-obsidian")
+    p_sync.add_argument("--target", default=None)
+
     args = parser.parse_args()
     {
         "init": cmd_init,
@@ -287,6 +356,7 @@ def main():
         "review-due": cmd_review_due,
         "mark-reviewed": cmd_mark_reviewed,
         "export-obsidian": cmd_export_obsidian,
+        "sync-obsidian": cmd_sync_obsidian,
     }[args.cmd](args)
 
 
