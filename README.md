@@ -96,6 +96,7 @@ flowchart LR
 - [templates/STATE.template.json](templates/STATE.template.json)：零上下文断点续跑与支线栈状态模板
 - [templates/INTERACTIVE_VISUAL_PATTERNS.html](templates/INTERACTIVE_VISUAL_PATTERNS.html)：主题自适应交互图示母版（滑块沙盘 + 1:1 切换器）
 - [examples/Day-01_ergodicity_and_survival.md](examples/Day-01_ergodicity_and_survival.md)：公开样章（Ole Peters 遍历性经济学）
+- [tools/zpd_db.py](tools/zpd_db.py)：零依赖 SQLite 后台无感能力图谱 + 间隔复考（3d → 10d → 30d）+ Obsidian 双向链接原典卡导出脚本
 - [LICENSE](LICENSE)：MIT License
 
 ---
