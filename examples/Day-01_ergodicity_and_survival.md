@@ -1,10 +1,6 @@
 # 📖 公开样章 · Day 01｜为什么“期望收益是正的”，玩久了还是会归零？
 
-> 🎯 **适用读者画像示例**：熟悉基本投资风控、习惯用 ROI / 期望值做决策，但尚未接触统计物理视角下「遍历性经济学」原典的读者。  
-> 📚 **核心原典**：  
-> 1. **Ole Peters (2019)**, *"The ergodicity problem in economics"*, *Nature Physics*, 15(12), 1216–1221.  
-> 2. **Daniel Bernoulli (1738)**, *"Specimen Theoriae Novae de Mensura Sortis"*  
-> 3. **John L. Kelly Jr. (1956)**, *"A New Interpretation of Information Rate"*, *Bell System Technical Journal*
+
 
 ---
 
@@ -68,7 +64,7 @@ $$\text{单次期望倍率} = 0.5 \times 1.5 + 0.5 \times 0.6 = 1.05$$
 统计物理里，只有当“横向平均（集合平均 Ensemble Average） = 纵向平均（时间平均 Time Average）”时，这个系统才叫**遍历的（Ergodic）**。
 
 打个具体的身体类比：这就像走钢丝过峡谷——100 个人同时各走 1 次，99 个过关拿大奖、1 个掉下去，全队“平均收益”依然很高；但让你**同一个人**反复走 100 趟，只要第 37 趟脚滑一次，后面 63 趟你根本没有机会再走了。  
-⚠️ **类比失效边界**：走钢丝的掉落是彻底不可逆的一击清零（吸收态）；而现实资产波动中，只要你没加致命杠杆、本金未触及清零线，下跌后其实仍能继续留在牌桌上，只是回本所需的涨幅会非线性变大（跌 50% 需要涨 100% 才能回本）。
+这个类比只在“掉落后彻底出局”这一点上成立。现实资产波动里，只要你没加致命杠杆、本金未触及清零线，下跌后仍能继续留在牌桌上，只是回本所需的涨幅会非线性变大（跌 50% 需要涨 100% 才能回本）。
 
 Peters 指出的漏洞简单到让人拍大腿：
 > **过去三百年的主流经济学，在现实这个“乘法世界”里，一直在拿“加法世界”才成立的集合平均（期望值）当理性标准。算出来的东西跟现实对不上，就反过来给人类扣一顶“风险厌恶 / 非理性”的帽子。**
@@ -106,3 +102,11 @@ Peters 指出的漏洞简单到让人拍大腿：
 2. 除了控制单次投入比例之外，你目前有哪些“加法缓冲垫”在保护自己不被单次黑天鹅清零？
 
 > **难度校准**：这篇读完觉得是**太浅 / 刚好 / 太深**？随时留下反馈或 `???[疑问]`，下一篇自动跟着调。
+
+---
+
+## 📚 选读原典
+
+- Ole Peters (2019), *The ergodicity problem in economics*, *Nature Physics*, 15(12), 1216–1221。
+- Daniel Bernoulli (1738), *Specimen Theoriae Novae de Mensura Sortis*。
+- John L. Kelly Jr. (1956), *A New Interpretation of Information Rate*, *Bell System Technical Journal*。
